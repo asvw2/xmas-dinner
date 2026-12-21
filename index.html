@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Christmas Dinner Planner</title>
+<meta name="claude:search" content="A Christmas Day dinner cook-along planner for a roast turkey meal. It shows a live clock, the task to do now with a countdown, step-by-step methods, a 20 to 24 December prep checklist, a shopping list and a Gantt chart. Serving time, turkey weight and roast time can be changed and the whole schedule re-times itself.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f4ee;--card:#fff;--ink:#1f2937;--mut:#6b7280;--line:#e2ded2;--acc:#2d6a4f;--hd:#1b4332;--hi:#fff0f3;--warn:#b91c1c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101814;--card:#18231d;--ink:#e8ece9;--mut:#9aa8a0;--line:#2a3a31;--acc:#52b788;--hd:#0d1f17;--hi:#2b1a1f;--warn:#f87171}}
+:root[data-theme="dark"]{--bg:#101814;--card:#18231d;--ink:#e8ece9;--mut:#9aa8a0;--line:#2a3a31;--acc:#52b788;--hd:#0d1f17;--hi:#2b1a1f;--warn:#f87171}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 Calibri,"Segoe UI",Roboto,Arial,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--hd);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--hd);color:#fff;padding:0 12px;display:flex;align-items:center;gap:10px}
+@media(max-width:620px){h1 span{display:none}}
+h1{font-size:17px;margin:0;white-space:nowrap}#clk{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+nav{display:flex;flex:1;gap:2px}
+nav button{flex:1;min-height:46px;border:0;background:transparent;color:#cfe3d8;font:inherit;font-weight:700;border-bottom:4px solid transparent}
+nav button.on{color:#fff;border-color:#74c69d}
+main{max-width:920px;margin:0 auto;padding:14px 14px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.hero{border:3px solid var(--acc)}.hero.late{border-color:var(--warn)}
+.tag{font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--acc)}.late .tag{color:var(--warn)}
+.hero h2{margin:2px 0 4px;font-size:26px}.big{font-size:40px;font-weight:700;font-variant-numeric:tabular-nums}
+.mut,small{color:var(--mut)}
+button.b{min-height:52px;padding:0 22px;border:0;border-radius:12px;background:var(--acc);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+button.g{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+ol,ul{margin:8px 0 8px 22px;padding:0}li{margin:4px 0}
+.row{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line)}
+.row input[type=checkbox]{width:28px;height:28px;flex:none;accent-color:var(--acc)}
+.row.dn .tx{text-decoration:line-through;color:var(--mut)}.row.cur{background:var(--hi)}
+.tm{width:112px;flex:none;font-weight:700;font-variant-numeric:tabular-nums}.tx{flex:1}
+.steps{padding:0 4px 8px 42px;border-bottom:1px solid var(--line)}
+h3{margin:14px 0 4px;color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+label{display:block;font-size:14px;font-weight:700;color:var(--mut)}
+input[type=number],input[type=time]{width:100%;min-height:48px;font:inherit;padding:0 10px;border:2px solid var(--acc);border-radius:10px;background:var(--hi);color:var(--ink)}
+.gr{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:14px}.gn{width:200px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gt{position:relative;flex:1;height:20px;background:var(--line);border-radius:4px}.gt i{position:absolute;top:0;bottom:0;border-radius:4px;min-width:4px}
+.gt u{position:absolute;top:-3px;bottom:-3px;width:3px;background:var(--warn)}
+.lg span{display:inline-block;margin-right:12px;font-size:14px}.lg i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:4px;vertical-align:-2px}
+.ok{color:var(--acc);font-weight:700}.bad{color:var(--warn);font-weight:700}
+</style>
+</head>
+<body>
+<header><h1>🎄 <span>Christmas Dinner</span></h1>
+<nav><button data-v="today" class="on">Today</button><button data-v="prep">Prep</button><button data-v="shop">Shop</button><button data-v="plan">Plan</button></nav><div id="clk">--:--</div></header>
+<main id="m"></main>
+<script>
+const $=s=>document.querySelector(s);
+let S={t:"14:00",g:6,kg:4.5,o:"",r:60,done:{},prep:{},shop:{},open:{},snd:0};
+try{Object.assign(S,JSON.parse(localStorage.getItem("xmas26")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("xmas26",JSON.stringify(S))}catch(e){}};
+let V="today",off=0,wl=null,al={},rst=0,sv="",we=0;
+const LN={Main:"#2d6a4f",Small:"#e76f51",Hob:"#2a6f97",Counter:"#8d99ae",Serve:"#b91c1c"};
+const roast=()=>+S.o>0?+S.o:Math.round(S.kg*20)+(S.kg<4?70:90);
+const sm=()=>{const[a,b]=S.t.split(":");return a*60+ +b};
+const f=m=>{m=Math.round(((m%1440)+1440)%1440);return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")};
+const nowM=()=>{const d=new Date(Date.now()+off);return d.getHours()*60+d.getMinutes()+d.getSeconds()/60};
+const hms=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return(h?h+":":"")+String(m).padStart(h?2:1,"0")+":"+String(s%60).padStart(2,"0")};
+function T(){const R=roast(),r=+S.r;return[
+{id:"a",c:R+r+45,d:45,l:"Counter",n:"Turkey out of the fridge; preheat Main Oven",s:["Take the turkey out to lose the fridge chill","Main Oven to 190°C / 170°C fan","Pat dry, rub with soft butter, season well, sit in the roasting tin"]},
+{id:"b",c:R+r,d:R,l:"Main",n:`Roast turkey (${R} min)`,s:["Cover loosely with foil; baste about hourly","Foil off for the last 30–45 min to brown the skin","Done when the thigh reads 75°C and juices run clear"]},
+{id:"c",c:105,d:15,l:"Small",n:"Preheat Small Oven",s:["Small Oven to 200°C / 180°C fan, ready for stuffing and pigs in blankets"]},
+{id:"d",c:90,d:30,l:"Hob",n:"Parboil potatoes; prep trays",s:["Potatoes in cold salted water, simmer 8–10 min until the edges are soft","Drain well, steam-dry, shake the colander to rough up the edges","Get the parsnip trays and pigs in blankets ready"]},
+{id:"e",c:r,d:r,l:"Counter",n:`Turkey rests (${r} min)`,s:["Onto a warm platter, tent with foil and a tea towel","Skim most of the fat from the tin into a jar; keep the juices","Main Oven up to 220°C / 200°C fan; put the tin of goose fat in to heat"]},
+{id:"f",c:50,d:50,l:"Main",n:"Roast potatoes + stuffing",s:["Tip potatoes into the hot fat (should sizzle), turn to coat, season","Top shelf of the Main Oven; turn halfway until deep golden","Stuffing dish into the Small Oven"]},
+{id:"g",c:35,d:35,l:"Main",n:"Parsnips + pigs in blankets",s:["Parsnips with oil and salt, bottom shelf of the Main Oven","After about 20 min drizzle with honey, toss, roast 15 min more","Pigs in blankets into the Small Oven"]},
+{id:"h",c:25,d:15,l:"Hob",n:"Finish gravy; reheat red cabbage",s:["Pour the fridge gravy into the tin with the turkey juices","Boil, scrape up the sticky bits, stir in 2 tbsp cranberry sauce","Strain into a pan; keep on the lowest heat","Red cabbage in a pan with a splash of water (or microwave) until steaming"]},
+{id:"i",c:15,d:10,l:"Hob",n:"Sprouts + pancetta",s:["Sprouts in boiling salted water 8–10 min","Fry pancetta cubes until crisp, 5–7 min","Drain sprouts, toss with the pancetta, season"]},
+{id:"j",c:10,d:10,l:"Counter",n:"Carve; warm dishes",s:["Carve onto a warm platter","Skim the gravy and add the resting juices","Warm serving dishes; plate up"]},
+{id:"k",c:0,d:0,l:"Serve",n:"SERVE CHRISTMAS DINNER",s:["Happy Christmas! 🎄"]}
+].map(x=>({...x,st:sm()-x.c,en:sm()-x.c+x.d}))}
+const GR=["Oven 180°C","Chop 2 onions, 2 carrots, 2 celery sticks and 2 bacon rashers; tray with 2 bay, 2 sage, 2 rosemary, 2 star anise","Add 10 chicken wings (bashed open), oil, season; roast 1 hr","On a low hob mash and scrape the base; optional 60 ml sherry or port","Stir in 4 tbsp flour, add 2 litres boiling water, simmer 30 min","Sieve, season, cool quickly, fridge in containers (use by 25 Dec)"];
+const CB=["Shred 600 g red cabbage, dice 3 apples, slice 1 onion","Soften onion in butter and 2 tbsp oil; add 1 tsp cinnamon, ½ tsp nutmeg, then cabbage 3–4 min","Add 3 tbsp brown sugar, apples, 100 ml red wine vinegar; lid on, 30 min","Add 2 tsp redcurrant jelly or cranberry sauce, 10 min more; cool and freeze"];
+const P=[[20,"Enter the turkey weight and check the roast time on the Plan tab"],[20,"Check the roasting tin fits the turkey and you have a tin for the gravy"],[21,"Cook the BBC red cabbage, cool, freeze",CB],[21,"Make cranberry sauce (2 tbsp needed for the gravy)"],[22,"Move the frozen turkey to the bottom fridge shelf (48–72 hrs; check the packaging)"],[23,"Collect butcher order and veg"],[23,"Make Jamie Oliver’s get-ahead gravy (about 2 hrs), store in the fridge",GR],[24,"Red cabbage from freezer to fridge"],[24,"Stuffing mix into buttered dish; wrap pigs in blankets"],[24,"Peel potatoes (cold water, fridge) and baton parsnips; trim sprouts"],[24,"Set the table and stage serving platters"]];
+const SH=[["Butcher","Whole turkey","1 bird"],["Butcher","Pancetta cubes","200–225 g"],["Butcher","Chipolatas","21–24"],["Butcher","Smoked streaky bacon","14 rashers"],["Butcher","Chicken wings (gravy)","10"],["Butcher","Sausagemeat","500 g"],["Veg","Brussels sprouts","750–900 g"],["Veg","Red cabbage","600 g"],["Veg","Eating apples","3"],["Veg","Parsnips","700 g"],["Veg","Maris Piper potatoes","1.8 kg"],["Veg","Carrots, celery (gravy)","2 + 2 sticks"],["Veg","Onions, garlic, sage, thyme, rosemary","1 bundle, 3+ onions"],["Veg","Fresh bay leaves, star anise","2 + 2"],["Fridge","Unsalted butter","500 g"],["Fridge","Goose fat","1 jar"],["Cupboard","Red wine vinegar","100 ml"],["Cupboard","Brown sugar, cinnamon, nutmeg","check"],["Cupboard","Redcurrant jelly or cranberry sauce","1 jar"],["Cupboard","Olive oil, honey, plain flour","check"],["Cupboard","Sherry or port (optional)","60 ml"],["Dessert","Christmas pudding, brandy butter","1"]];
+const lst=a=>"<ol>"+a.map(x=>`<li>${x}</li>`).join("")+"</ol>";
+function rToday(){const t=T(),n=nowM(),c=t.find(x=>!S.done[x.id]),d0=new Date(),live=off||(d0.getMonth()==11&&d0.getDate()==25);let h;
+if(!c)h=`<div class="card hero"><div class="tag">ALL DONE</div><h2>Dinner is served 🎄</h2></div>`;
+else if(!live)h=`<div class="card hero"><div class="tag">PREVIEW · FIRST TASK AT ${f(c.st)}</div><h2>${c.n}</h2>${lst(c.s)}<p class="mut">The live countdown starts on 25 December. To practise now, turn on practice mode on the Plan tab.</p><button class="b" data-d="${c.id}">Done ✓</button></div>`;
+else{const go=c.st<=n,late=n>c.en&&c.d>0,tg=go?c.en:c.st;
+h=`<div class="card hero ${late?"late":""}"><div class="tag">${late?"RUNNING LATE":go?"DO THIS NOW":"UP NEXT"} · ${f(c.st)}–${f(c.en)}</div><h2>${c.n}</h2><div class="mut">${go?(c.d?(late?"Overdue by":"Time left on this task"):"Past serving time by"):"Starts in"}</div><div class="big" id="cd" data-t="${tg}" data-s="${go&&!late?1:0}">${hms(Math.abs(tg-n)*60)}</div>${lst(c.s)}<button class="b" data-d="${c.id}">Done ✓</button></div>`}
+return(off?`<div class="card" style="border:3px solid var(--warn)"><b>Practice mode is ON:</b> the page thinks it is ${f(n)}, not the real time. <button class="g" data-x="1">Stop practising</button></div>`:"")+h+`<div class="card"><b>Serve at ${S.t}</b> · ${S.kg} kg turkey · roast ${roast()} min · rest ${S.r} min<br><small>Everything below re-times itself when you change these on the Plan tab.</small></div><div class="card">`+t.map(x=>{const d=S.done[x.id];return`<div class="row ${d?"dn":""} ${c&&c.id==x.id?"cur":""}"><input type="checkbox" data-d="${x.id}" ${d?"checked":""} aria-label="Done"><div class="tm">${f(x.st)}${x.d?"–"+f(x.en):""}</div><div class="tx"><b>${x.n}</b> <small>${x.l}</small></div><button class="g" data-o="${x.id}">Steps</button></div>${S.open[x.id]?`<div class="steps">${lst(x.s)}</div>`:""}`}).join("")+"</div>"}
+function rPrep(){const D=new Date().getDate(),inD=new Date().getMonth()==11;let l=0,o="";P.forEach((p,i)=>{if(p[0]!=l){l=p[0];o+=`<h3>${l} December${inD&&D==l?" · TODAY":""}</h3>`}
+o+=`<div class="row ${S.prep[i]?"dn":""}"><input type="checkbox" data-p="${i}" ${S.prep[i]?"checked":""}><div class="tx">${p[1]}</div>${p[2]?`<button class="g" data-o="p${i}">Method</button>`:""}</div>${S.open["p"+i]?`<div class="steps">${lst(p[2])}</div>`:""}`});return`<div class="card">${o}</div>`}
+function rShop(){let l="",o="";SH.forEach((s,i)=>{if(s[0]!=l){l=s[0];o+=`<h3>${l}</h3>`}
+o+=`<div class="row ${S.shop[i]?"dn":""}"><input type="checkbox" data-s="${i}" ${S.shop[i]?"checked":""}><div class="tx">${i?s[1]:`Whole turkey (${S.kg} kg)`}</div><small>${i?s[2]:"1 bird"}</small></div>`});return`<div class="card">${o}</div>`}
+function rPlan(){const t=T(),w0=Math.min(...t.map(x=>x.st)),w1=sm()+10,sp=w1-w0,mn=(650*S.g*1.15/1000).toFixed(1),ok=S.kg>=mn,n=nowM();
+return`<div class="card"><div class="grid"><div><label>Serving time</label><input type="time" id="t" value="${S.t}"></div><div><label>Guests</label><input type="number" id="g" value="${S.g}" min="1" max="20"></div><div><label>Turkey weight (kg)</label><input type="number" id="kg" value="${S.kg}" min="2" max="10" step="0.1"></div><div><label>Roast time override (min, optional)</label><input type="number" id="o" value="${S.o}" min="60" max="480" placeholder="${Math.round(S.kg*20)+(S.kg<4?70:90)}"></div><div><label>Resting time (min, 50–100)</label><input type="number" id="r" value="${S.r}" min="50" max="100"></div><div><label>Practice mode: pretend it is now</label><input type="time" id="sim" value="${sv}">${off?`<button class="g" data-x="1" style="margin-top:6px">Stop practising</button>`:""}</div></div>
+<p>Roast time used: <b>${roast()} min</b> (20 min per kg + ${S.kg<4?70:90} min, unless overridden). Turkey goes in at <b>${f(t[1].st)}</b>.</p>
+<p class="${ok?"ok":"bad"}">${ok?"OK":"CHECK"}: ${S.kg} kg ${ok?"covers":"is below the "+mn+" kg suggested for"} ${S.g} guests plus leftovers.</p>
+<button class="g" id="snd">Sound alerts: ${S.snd?"on":"off"}</button> <button class="g" id="wk">Keep screen on: ${wl?"on":we?"unavailable here":"off"}</button> <button class="g" id="rs">${rst?"Tap again to confirm":"Clear all ticks"}</button></div>
+<div class="card"><b>Gantt chart</b> <small>${f(w0)} to ${S.t}</small>${t.map(x=>`<div class="gr"><span class="gn">${x.n}</span><div class="gt"><i style="left:${(x.st-w0)/sp*100}%;width:${x.d/sp*100}%;background:${LN[x.l]}"></i><u class="nl" data-a="${w0}" data-b="${sp}" style="display:none"></u></div></div>`).join("")}<div class="lg">${Object.keys(LN).map(k=>`<span><i style="background:${LN[k]}"></i>${k}</span>`).join("")}<span><i style="background:#b91c1c;width:3px"></i>now</span></div></div>`}
+function R(){$("#m").innerHTML={today:rToday,prep:rPrep,shop:rShop,plan:rPlan}[V]();document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v==V))}
+function beep(){try{const a=beep.a||(beep.a=new AudioContext()),o=a.createOscillator();o.connect(a.destination);o.frequency.value=880;o.start();o.stop(a.currentTime+.4)}catch(e){}try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
+async function wake(){try{if(wl){await wl.release();wl=null}else{wl=await navigator.wakeLock.request("screen");we=0}}catch(e){wl=null;we=1}R()}
+document.addEventListener("visibilitychange",()=>{if(wl&&document.visibilityState=="visible")navigator.wakeLock.request("screen").then(x=>wl=x).catch(()=>{})});
+document.addEventListener("click",e=>{const b=e.target.closest("button,input");if(!b)return;const d=b.dataset;
+if(d.x){off=0;sv="";al={};R();return}
+if(d.v){V=d.v;R();return}
+if(d.d){S.done[d.d]=b.type=="checkbox"?b.checked:true}
+else if(d.p){S.prep[d.p]=b.checked}else if(d.s){S.shop[d.s]=b.checked}
+else if(d.o){S.open[d.o]=!S.open[d.o]}
+else if(b.id=="snd"){S.snd=S.snd?0:1;if(S.snd)beep()}
+else if(b.id=="wk"){wake();return}
+else if(b.id=="rs"){if(rst){S.done={};S.prep={};S.shop={};rst=0}else rst=1}
+else return;save();R()});
+document.addEventListener("change",e=>{const i=e.target,id=i.id;if(!id)return;
+if(id=="sim"){sv=i.value;if(i.value){const[a,b]=i.value.split(":");const d=new Date();d.setHours(a,b,0,0);off=d-Date.now()}else off=0;al={};R();return}
+if(id=="t"&&i.value)S.t=i.value;else if(id=="g")S.g=Math.max(1,+i.value||6);else if(id=="kg")S.kg=Math.min(10,Math.max(2,+i.value||4.5));
+else if(id=="o")S.o=i.value;else if(id=="r")S.r=Math.min(100,Math.max(50,+i.value||60));else return;save();R()});
+setInterval(()=>{const n=nowM();$("#clk").textContent=(off?"PRACTICE ":"")+f(n);
+const c=$("#cd");document.querySelectorAll(".nl").forEach(u=>{const p=(n-u.dataset.a)/u.dataset.b*100;u.style.display=p<0||p>100?"none":"";u.style.left=p+"%"});if(c){const s=+c.dataset.s,t=+c.dataset.t;c.textContent=hms(Math.abs(t-n)*60)}
+T().forEach(x=>{if(S.snd&&(off||(new Date().getMonth()==11&&new Date().getDate()==25))&&!S.done[x.id]&&n>=x.st&&n<x.st+1&&!al[x.id]){al[x.id]=1;beep()}});
+if(V=="today"&&Math.floor(Date.now()/1000)%15==0)R()},1000);
+R();$("#clk").textContent=f(nowM());
+</script>
+</body>
+</html>
